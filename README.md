@@ -5,9 +5,34 @@ also includes the original XGBoost rental-price model.
 
 ## Forecast hourly rentals
 
-Install the dependencies with `pip install -r requirements.txt`, then run:
+Open a terminal in the repository folder containing `requirements.txt`. The demo has been tested with Python 3.12.
+
+### Windows PowerShell
+
+Create the environment once, then install the project dependencies:
+
+```powershell
+py -3.12 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+```
+
+After installation succeeds, generate the sample, train the model, and view the first five predictions:
+
+```powershell
+.\.venv\Scripts\python.exe hourly_demand.py sample
+.\.venv\Scripts\python.exe hourly_demand.py train
+.\.venv\Scripts\python.exe hourly_demand.py predict
+Import-Csv .\artifacts\hourly_forecast.csv | Select-Object -First 5
+```
+
+If you see `ModuleNotFoundError: No module named 'joblib'`, rerun the dependency-install command above and use `.\.venv\Scripts\python.exe` for all three steps. This keeps package installation and execution in the same environment.
+
+### macOS and Linux
 
 ```bash
+python3.12 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
 python hourly_demand.py sample
 python hourly_demand.py train
 python hourly_demand.py predict
