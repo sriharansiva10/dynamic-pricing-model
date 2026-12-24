@@ -36,7 +36,8 @@ other columns are mode-imputed and one-hot encoded. The persisted pipeline uses
 Passing `--time-column` creates a chronological train/test split, which is the
 recommended evaluation strategy for pricing data. Without it, the script uses a
 deterministic random split. The metrics include both the model and a mean-price
-baseline; do not promote a model unless it beats that baseline on a future holdout.
+baseline. The baseline predicts the mean rental price of the rows used to fit
+the estimator. Compare both forecasts on the same future holdout.
 The raw time column is used only for ordering and is excluded from model inputs;
 derive calendar features explicitly if they are useful to the pricing policy.
 
