@@ -1,10 +1,37 @@
 # Dynamic Pricing Model
 
-An XGBoost-based rental-price forecasting project. It includes a deterministic
-synthetic-data generator so that every clone can train and verify the pipeline
-without depending on an untracked dataset.
+Forecast hourly bike rentals at a planned price and inventory level. The repo
+also includes the original XGBoost rental-price model.
 
-## Quick start
+## Forecast hourly rentals
+
+Install the dependencies with `pip install -r requirements.txt`, then run:
+
+```bash
+python hourly_demand.py sample
+python hourly_demand.py train
+python hourly_demand.py predict
+```
+
+The demo generates eight weeks of synthetic history and a 24-hour plan. See
+`artifacts/hourly_forecast.csv` for the expected rental count in each planned hour.
+Fractional forecasts represent averages. Use `train --data PATH` for historical
+data and `predict --data PATH` for future hours.
+
+Supply one row per hour for a single fleet. Use an hourly `timestamp` (converted
+to UTC), `offered_price`, and `available_bikes` (the number of bookings that can
+be fulfilled that hour). Use prices and capacity known when planning. Historical
+rows also require `rentals`, the completed booking count. Include zero-rental
+hours and resolve missing hours before training.
+
+Training holds out the final seven days and reports mean absolute error in
+rentals per hour for the model and the same hour last week, both capped at
+planned capacity. It then refits on all historical hours for future forecasts.
+The report counts hours when bookings reached capacity. In those hours actual
+requests may have exceeded observed bookings. Estimating unmet demand requires
+additional observations such as denied booking requests.
+
+## Run the original price model
 
 ```bash
 python -m venv .venv
