@@ -42,6 +42,8 @@ def load_data(path: str, target: str) -> pd.DataFrame:
         raise ValueError(f"Target column '{target}' contains missing values.")
     if not pd.api.types.is_numeric_dtype(df[target]):
         raise ValueError(f"Target column '{target}' must be numeric.")
+    if not np.isfinite(df[target]).all():
+        raise ValueError(f"Target column '{target}' must contain only finite prices.")
     return df
 
 
@@ -90,12 +92,15 @@ def split_data(
         timestamps = pd.to_datetime(features[time_column], errors="coerce")
         if timestamps.isna().any():
             raise ValueError(f"Time column '{time_column}' contains invalid timestamps.")
-        ordered_index = timestamps.sort_values(kind="stable").index
-        split_at = int(len(ordered_index) * (1 - test_size))
-        if split_at == 0 or split_at == len(ordered_index):
-            raise ValueError("The dataset is too small for the requested chronological split.")
-        train_index, test_index = ordered_index[:split_at], ordered_index[split_at:]
-        return features.loc[train_index], features.loc[test_index], target.loc[train_index], target.loc[test_index]
+        order = timestamps.to_numpy().argsort(kind="stable")
+        sorted_times = timestamps.to_numpy()[order]
+        boundaries = np.flatnonzero(sorted_times[1:] != sorted_times[:-1]) + 1
+        if not len(boundaries):
+            raise ValueError("A chronological split requires at least two distinct timestamps.")
+        desired = int(len(order) * (1 - test_size))
+        split_at = boundaries[np.abs(boundaries - desired).argmin()]
+        train_rows, test_rows = order[:split_at], order[split_at:]
+        return features.iloc[train_rows], features.iloc[test_rows], target.iloc[train_rows], target.iloc[test_rows]
 
     return train_test_split(features, target, test_size=test_size, random_state=random_state)
 
