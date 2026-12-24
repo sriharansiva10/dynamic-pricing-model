@@ -163,12 +163,19 @@ def train_model(
         fit_kwargs["eval_set"] = [(X_val_transformed, y_val)]
     estimator.fit(X_train_transformed, y_train, **fit_kwargs)
     pipeline = Pipeline([("preprocessor", preprocessor), ("model", estimator)])
+    pipeline.training_price_mean_ = float(y_train.mean())
     return pipeline, X_train, X_test, y_train, y_test
 
 
-def evaluate(model: Pipeline, X_test: pd.DataFrame, y_test: pd.Series) -> tuple[dict, np.ndarray]:
+def evaluate(
+    model: Pipeline, X_test: pd.DataFrame, y_test: pd.Series, *, training_price_mean: float | None = None
+) -> tuple[dict, np.ndarray]:
+    if training_price_mean is None:
+        training_price_mean = getattr(model, "training_price_mean_", None)
+    if training_price_mean is None:
+        raise ValueError("Supply training_price_mean when evaluating a pipeline saved without it.")
     predictions = model.predict(X_test)
-    baseline_predictions = np.full(len(y_test), y_test.mean())
+    baseline_predictions = np.full(len(y_test), training_price_mean)
     metrics = {
         "rmse": float(np.sqrt(mean_squared_error(y_test, predictions))),
         "mae": float(mean_absolute_error(y_test, predictions)),
