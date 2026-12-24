@@ -29,7 +29,7 @@ python xgboost_pricing_model.py \
   --time-column timestamp
 ```
 
-The target must be numeric and non-null. Numeric features are median-imputed;
+The target must be numeric, finite and non-null. Numeric features are median-imputed;
 other columns are mode-imputed and one-hot encoded. The persisted pipeline uses
 `handle_unknown="ignore"`, so new categorical values will not break inference.
 
@@ -38,6 +38,9 @@ recommended evaluation strategy for pricing data. Without it, the script uses a
 deterministic random split. The metrics include both the model and a mean-price
 baseline. The baseline predicts the mean rental price of the rows used to fit
 the estimator. Compare both forecasts on the same future holdout.
+Chronological splits keep all rentals at the same timestamp together, so the
+actual holdout size can differ from the requested fraction. Early stopping
+also requires two distinct timestamps within the training partition.
 The raw time column is used only for ordering and is excluded from model inputs;
 derive calendar features explicitly if they are useful to the pricing policy.
 
